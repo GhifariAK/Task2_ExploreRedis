@@ -1,0 +1,19 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, debugging, and profiling
+*.test
+*.prof
+
+# Output directory
+/bin/
+
+# Dependency directories
+vendor/
+
+# Environment Variables (Sangat krusial untuk keamanan di masa depan)
+.env

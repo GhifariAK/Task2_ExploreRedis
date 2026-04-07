@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: task2_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: task2_db
+    ports:
+      - "5433:5432"
+    # spec postgres
+    deploy:
+      resources:
+        limits:
+          cpus: '3'      # Dibatasi menggunakan 3 core
+          memory: 3G     # DIbatasi 3 gb 
+    volumes:
+      - task2_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped # restart otomatis kecuali dimatiin manual
+
+  redis-cache:
+    image: redis:7-alpine
+    container_name: task2_redis
+    ports:
+      - "6379:6379"
+    # bagian penting: aktifin AOF untuk cegah data hilang saat mati 
+    command: redis-server --appendonly yes # ini best practice data tetep aman walaupun server mati, os buffer vs ram biasa, sama contoh prosesnya
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+  go-api:
+    build: .
+    container_name: task2_go_api
+    ports:
+      - "8080:8080" # Port API 
+    depends_on:
+      - postgres-db
+      - redis-cache
+    restart: unless-stopped
+
+volumes:
+  task2_pgdata:
+  redisdata:
